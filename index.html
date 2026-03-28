@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curve Generator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: #1a1a1a;
+    color: #e0e0e0;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #sidebar {
+    width: 340px;
+    min-width: 340px;
+    background: #222;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-right: 1px solid #333;
+  }
+
+  #sidebar h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  #sidebar h2 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    margin-bottom: 2px;
+  }
+
+  .section {
+    background: #2a2a2a;
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slider-row label {
+    font-size: 11px;
+    min-width: 90px;
+    color: #aaa;
+  }
+
+  .slider-row input[type="range"] {
+    flex: 1;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #444;
+    border-radius: 3px;
+    outline: none;
+  }
+
+  .slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .slider-row .val {
+    font-size: 11px;
+    min-width: 36px;
+    text-align: right;
+    color: #ccc;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slider-row input[type="color"] {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    background: none;
+    padding: 0;
+  }
+
+  .curve-block {
+    background: #2a2a2a;
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-left: 3px solid #666;
+  }
+
+  .curve-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .curve-header span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .curve-header button {
+    background: #c0392b;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .curve-header button:hover { background: #e74c3c; }
+
+  .btn {
+    background: #444;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .btn:hover { background: #555; }
+  .btn-primary { background: #2980b9; }
+  .btn-primary:hover { background: #3498db; }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #canvas-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #111;
+    position: relative;
+  }
+
+  canvas {
+    display: block;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #aaa;
+  }
+
+  .checkbox-row input { accent-color: #2980b9; }
+
+  select {
+    background: #333;
+    color: #ddd;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  #sidebar::-webkit-scrollbar { width: 6px; }
+  #sidebar::-webkit-scrollbar-track { background: #222; }
+  #sidebar::-webkit-scrollbar-thumb { background: #555; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <h1>Curve Generator</h1>
+
+  <div class="section">
+    <h2>Canvas</h2>
+    <div class="slider-row">
+      <label>Width</label>
+      <input type="range" id="canvasW" min="400" max="2000" value="900" step="10">
+      <span class="val" id="canvasW_v">900</span>
+    </div>
+    <div class="slider-row">
+      <label>Height</label>
+      <input type="range" id="canvasH" min="400" max="2000" value="1200" step="10">
+      <span class="val" id="canvasH_v">1200</span>
+    </div>
+    <div class="slider-row">
+      <label>Background</label>
+      <input type="color" id="bgColor" value="#e8e0d4">
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Global Defaults</h2>
+    <div class="slider-row">
+      <label>Line Count</label>
+      <input type="range" id="defLines" min="1" max="12" value="4" step="1">
+      <span class="val" id="defLines_v">4</span>
+    </div>
+    <div class="slider-row">
+      <label>Line Spacing</label>
+      <input type="range" id="defSpacing" min="2" max="30" value="8" step="1">
+      <span class="val" id="defSpacing_v">8</span>
+    </div>
+    <div class="slider-row">
+      <label>Stroke Width</label>
+      <input type="range" id="defStroke" min="1" max="20" value="3" step="0.5">
+      <span class="val" id="defStroke_v">3</span>
+    </div>
+    <div class="slider-row">
+      <label>Radius</label>
+      <input type="range" id="defRadius" min="20" max="300" value="100" step="5">
+      <span class="val" id="defRadius_v">100</span>
+    </div>
+    <div class="slider-row">
+      <label>Arm Length</label>
+      <input type="range" id="defArm" min="0" max="600" value="250" step="5">
+      <span class="val" id="defArm_v">250</span>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="defCap" checked>
+      <label for="defCap">Round line caps</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="showDots">
+      <label for="showDots">Show dots at endpoints</label>
+    </div>
+    <div class="slider-row">
+      <label>Dot Size</label>
+      <input type="range" id="defDotSize" min="2" max="20" value="6" step="1">
+      <span class="val" id="defDotSize_v">6</span>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="addCurve()">+ Add Curve</button>
+    <button class="btn" onclick="addPreset('vignelli')">Vignelli Preset</button>
+    <button class="btn" onclick="exportPNG()">Export PNG</button>
+    <button class="btn" onclick="clearAll()">Clear All</button>
+  </div>
+
+  <div id="curves-container"></div>
+</div>
+
+<div id="canvas-wrap">
+  <canvas id="canvas"></canvas>
+</div>
+
+<script>
+const COLORS = ['#d92027','#2196f3','#ff9800','#6ab04c','#8e44ad','#e84393','#00bcd4','#f39c12','#1abc9c','#e74c3c'];
+let curves = [];
+let curveIdCounter = 0;
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+// Wire up global sliders
+document.querySelectorAll('#sidebar .section input[type="range"]').forEach(inp => {
+  const valSpan = document.getElementById(inp.id + '_v');
+  if (valSpan) {
+    inp.addEventListener('input', () => { valSpan.textContent = inp.value; render(); });
+  }
+});
+document.getElementById('bgColor').addEventListener('input', render);
+document.getElementById('defCap').addEventListener('change', render);
+document.getElementById('showDots').addEventListener('change', render);
+
+function g(id) { return document.getElementById(id); }
+function gv(id) { return parseFloat(g(id).value); }
+
+function addCurve(opts = {}) {
+  const id = curveIdCounter++;
+  const color = opts.color || COLORS[curves.length % COLORS.length];
+  const curve = {
+    id,
+    color: color,
+    x: opts.x ?? 450,
+    y: opts.y ?? 400,
+    lines: opts.lines ?? null,
+    spacing: opts.spacing ?? null,
+    stroke: opts.stroke ?? null,
+    radius: opts.radius ?? null,
+    arm: opts.arm ?? null,
+    rotation: opts.rotation ?? 0,
+    direction: opts.direction ?? 'up',
+    opacity: opts.opacity ?? 100,
+    armLeft: opts.armLeft ?? null,
+    armRight: opts.armRight ?? null,
+    visible: true,
+  };
+  curves.push(curve);
+  buildCurveUI(curve);
+  render();
+}
+
+function buildCurveUI(curve) {
+  const container = document.getElementById('curves-container');
+  const block = document.createElement('div');
+  block.className = 'curve-block';
+  block.id = 'cb_' + curve.id;
+  block.style.borderLeftColor = curve.color;
+
+  block.innerHTML = `
+    <div class="curve-header">
+      <span>Curve ${curve.id + 1}</span>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <input type="checkbox" checked onchange="toggleVis(${curve.id}, this.checked)" title="Visible">
+        <button onclick="dupCurve(${curve.id})">Dup</button>
+        <button onclick="removeCurve(${curve.id})">✕</button>
+      </div>
+    </div>
+    <div class="slider-row">
+      <label>Color</label>
+      <input type="color" value="${curve.color}" onchange="setCurve(${curve.id},'color',this.value); this.parentElement.parentElement.style.borderLeftColor=this.value;">
+    </div>
+    <div class="slider-row">
+      <label>X Position</label>
+      <input type="range" min="0" max="2000" value="${curve.x}" step="5" oninput="setCurveN(${curve.id},'x',this.value,this)">
+      <span class="val">${curve.x}</span>
+    </div>
+    <div class="slider-row">
+      <label>Y Position</label>
+      <input type="range" min="0" max="2000" value="${curve.y}" step="5" oninput="setCurveN(${curve.id},'y',this.value,this)">
+      <span class="val">${curve.y}</span>
+    </div>
+    <div class="slider-row">
+      <label>Rotation °</label>
+      <input type="range" min="0" max="360" value="${curve.rotation}" step="1" oninput="setCurveN(${curve.id},'rotation',this.value,this)">
+      <span class="val">${curve.rotation}</span>
+    </div>
+    <div class="slider-row">
+      <label>Direction</label>
+      <select onchange="setCurve(${curve.id},'direction',this.value)">
+        <option value="up" ${curve.direction==='up'?'selected':''}>Up (U)</option>
+        <option value="down" ${curve.direction==='down'?'selected':''}>Down (∩)</option>
+        <option value="left" ${curve.direction==='left'?'selected':''}>Left (⊃)</option>
+        <option value="right" ${curve.direction==='right'?'selected':''}>Right (⊂)</option>
+      </select>
+    </div>
+    <div class="slider-row">
+      <label>Lines</label>
+      <input type="range" min="1" max="12" value="${curve.lines ?? ''}" step="1" oninput="setCurveN(${curve.id},'lines',this.value,this)" placeholder="default">
+      <span class="val">${curve.lines ?? 'def'}</span>
+    </div>
+    <div class="slider-row">
+      <label>Spacing</label>
+      <input type="range" min="2" max="40" value="${curve.spacing ?? gv('defSpacing')}" step="1" oninput="setCurveN(${curve.id},'spacing',this.value,this)">
+      <span class="val">${curve.spacing ?? 'def'}</span>
+    </div>
+    <div class="slider-row">
+      <label>Stroke</label>
+      <input type="range" min="1" max="20" value="${curve.stroke ?? gv('defStroke')}" step="0.5" oninput="setCurveN(${curve.id},'stroke',this.value,this)">
+      <span class="val">${curve.stroke ?? 'def'}</span>
+    </div>
+    <div class="slider-row">
+      <label>Radius</label>
+      <input type="range" min="10" max="400" value="${curve.radius ?? gv('defRadius')}" step="5" oninput="setCurveN(${curve.id},'radius',this.value,this)">
+      <span class="val">${curve.radius ?? 'def'}</span>
+    </div>
+    <div class="slider-row">
+      <label>Arm Length</label>
+      <input type="range" min="0" max="800" value="${curve.arm ?? gv('defArm')}" step="5" oninput="setCurveN(${curve.id},'arm',this.value,this)">
+      <span class="val">${curve.arm ?? 'def'}</span>
+    </div>
+    <div class="slider-row">
+      <label>Left Arm</label>
+      <input type="range" min="-400" max="800" value="${curve.armLeft ?? -1}" step="5" oninput="setCurveN(${curve.id},'armLeft',this.value == -1 ? null : this.value,this)">
+      <span class="val">${curve.armLeft ?? 'sync'}</span>
+    </div>
+    <div class="slider-row">
+      <label>Right Arm</label>
+      <input type="range" min="-400" max="800" value="${curve.armRight ?? -1}" step="5" oninput="setCurveN(${curve.id},'armRight',this.value == -1 ? null : this.value,this)">
+      <span class="val">${curve.armRight ?? 'sync'}</span>
+    </div>
+    <div class="slider-row">
+      <label>Opacity</label>
+      <input type="range" min="5" max="100" value="${curve.opacity}" step="5" oninput="setCurveN(${curve.id},'opacity',this.value,this)">
+      <span class="val">${curve.opacity}%</span>
+    </div>
+  `;
+  container.appendChild(block);
+}
+
+function setCurve(id, prop, val) {
+  const c = curves.find(c => c.id === id);
+  if (c) { c[prop] = val; render(); }
+}
+
+function setCurveN(id, prop, val, el) {
+  const c = curves.find(c => c.id === id);
+  if (!c) return;
+  c[prop] = val === null ? null : parseFloat(val);
+  const valSpan = el.parentElement.querySelector('.val');
+  if (valSpan) valSpan.textContent = val === null ? 'sync' : val;
+  render();
+}
+
+function toggleVis(id, vis) {
+  const c = curves.find(c => c.id === id);
+  if (c) { c.visible = vis; render(); }
+}
+
+function removeCurve(id) {
+  curves = curves.filter(c => c.id !== id);
+  const el = document.getElementById('cb_' + id);
+  if (el) el.remove();
+  render();
+}
+
+function dupCurve(id) {
+  const src = curves.find(c => c.id === id);
+  if (!src) return;
+  addCurve({ ...src, x: src.x + 30, y: src.y + 30, id: undefined });
+}
+
+function clearAll() {
+  curves = [];
+  curveIdCounter = 0;
+  document.getElementById('curves-container').innerHTML = '';
+  render();
+}
+
+function getVal(curveVal, defaultId) {
+  return curveVal != null ? curveVal : gv(defaultId);
+}
+
+function render() {
+  const w = gv('canvasW');
+  const h = gv('canvasH');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.style.maxWidth = '100%';
+  canvas.style.maxHeight = '100%';
+
+  ctx.fillStyle = g('bgColor').value;
+  ctx.fillRect(0, 0, w, h);
+
+  const roundCap = g('defCap').checked;
+  const showDots = g('showDots').checked;
+  const dotSize = gv('defDotSize');
+
+  curves.forEach(curve => {
+    if (!curve.visible) return;
+
+    const lines = getVal(curve.lines, 'defLines');
+    const spacing = getVal(curve.spacing, 'defSpacing');
+    const strokeW = getVal(curve.stroke, 'defStroke');
+    const baseRadius = getVal(curve.radius, 'defRadius');
+    const armLen = getVal(curve.arm, 'defArm');
+    const armL = curve.armLeft != null ? curve.armLeft : armLen;
+    const armR = curve.armRight != null ? curve.armRight : armLen;
+    const rotation = curve.rotation || 0;
+    const alpha = curve.opacity / 100;
+
+    ctx.save();
+    ctx.translate(curve.x, curve.y);
+    ctx.rotate(rotation * Math.PI / 180);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = curve.color;
+    ctx.lineWidth = strokeW;
+    ctx.lineCap = roundCap ? 'round' : 'butt';
+
+    const totalWidth = (lines - 1) * spacing;
+
+    for (let i = 0; i < lines; i++) {
+      const offset = i * spacing - totalWidth / 2;
+      const r = baseRadius + offset;
+
+      if (r <= 0) continue;
+
+      ctx.beginPath();
+
+      switch (curve.direction) {
+        case 'up': // U shape: arms go down, curve at bottom
+          ctx.moveTo(-r, -armL);
+          ctx.lineTo(-r, 0);
+          ctx.arc(0, 0, r, Math.PI, 0, true);
+          ctx.lineTo(r, -armR);
+          break;
+        case 'down': // ∩ shape: arms go up, curve at top
+          ctx.moveTo(-r, armL);
+          ctx.lineTo(-r, 0);
+          ctx.arc(0, 0, r, Math.PI, 0, false);
+          ctx.lineTo(r, armR);
+          break;
+        case 'left': // ⊃ shape: arms go right, curve at left
+          ctx.moveTo(armL, -r);
+          ctx.lineTo(0, -r);
+          ctx.arc(0, 0, r, -Math.PI/2, Math.PI/2, true);
+          ctx.lineTo(armR, r);
+          break;
+        case 'right': // ⊂ shape: arms go left, curve at right
+          ctx.moveTo(-armL, -r);
+          ctx.lineTo(0, -r);
+          ctx.arc(0, 0, r, -Math.PI/2, Math.PI/2, false);
+          ctx.lineTo(-armR, r);
+          break;
+      }
+
+      ctx.stroke();
+
+      // Draw dots at endpoints
+      if (showDots) {
+        ctx.fillStyle = curve.color;
+        const path = ctx.getLineDash; // just need endpoints
+        let startX, startY, endX, endY;
+        switch (curve.direction) {
+          case 'up':
+            startX = -r; startY = -armL;
+            endX = r; endY = -armR;
+            break;
+          case 'down':
+            startX = -r; startY = armL;
+            endX = r; endY = armR;
+            break;
+          case 'left':
+            startX = armL; startY = -r;
+            endX = armR; endY = r;
+            break;
+          case 'right':
+            startX = -armL; startY = -r;
+            endX = -armR; endY = r;
+            break;
+        }
+        ctx.beginPath();
+        ctx.arc(startX, startY, dotSize, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(endX, endY, dotSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  });
+}
+
+function exportPNG() {
+  render();
+  const link = document.createElement('a');
+  link.download = 'curves.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+function addPreset(name) {
+  if (name === 'vignelli') {
+    clearAll();
+    g('bgColor').value = '#e8e0d4';
+    g('canvasW').value = 900; g('canvasW_v').textContent = 900;
+    g('canvasH').value = 1200; g('canvasH_v').textContent = 1200;
+    g('defLines').value = 4; g('defLines_v').textContent = 4;
+    g('defSpacing').value = 8; g('defSpacing_v').textContent = 8;
+    g('defStroke').value = 3; g('defStroke_v').textContent = 3;
+    g('defRadius').value = 100; g('defRadius_v').textContent = 100;
+    g('defArm').value = 250; g('defArm_v').textContent = 250;
+    g('showDots').checked = true;
+    g('defDotSize').value = 6; g('defDotSize_v').textContent = 6;
+
+    // Red curve - big U at top
+    addCurve({ color: '#d92027', x: 300, y: 350, direction: 'down', radius: 120, arm: 350, lines: 4, spacing: 10, stroke: 4, rotation: 0 });
+    // Blue curve - top right
+    addCurve({ color: '#2196f3', x: 520, y: 200, direction: 'down', radius: 80, arm: 200, lines: 4, spacing: 8, stroke: 3, rotation: 0 });
+    // Orange curve - right
+    addCurve({ color: '#ff9800', x: 650, y: 350, direction: 'down', radius: 120, arm: 350, lines: 4, spacing: 10, stroke: 4, rotation: 0 });
+    // Green curve - bottom left
+    addCurve({ color: '#6ab04c', x: 200, y: 750, direction: 'right', radius: 100, arm: 250, lines: 4, spacing: 9, stroke: 3.5, rotation: 0 });
+    // Red horizontal
+    addCurve({ color: '#d92027', x: 450, y: 700, direction: 'left', radius: 80, arm: 350, lines: 4, spacing: 10, stroke: 4, rotation: 0 });
+
+    render();
+  }
+}
+
+// Start with a few curves
+addCurve({ color: '#d92027', x: 350, y: 450, direction: 'down', radius: 130, arm: 300 });
+addCurve({ color: '#2196f3', x: 550, y: 300, direction: 'down', radius: 90, arm: 200 });
+addCurve({ color: '#ff9800', x: 650, y: 500, direction: 'left', radius: 110, arm: 280 });
+addCurve({ color: '#6ab04c', x: 250, y: 700, direction: 'right', radius: 100, arm: 250 });
+
+render();
+</script>
+</body>
+</html>
