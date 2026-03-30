@@ -3,612 +3,829 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Curve Generator</title>
+<title>Pace & Speed Converter</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f5f0eb;
+    --fg: #1a1a1a;
+    --accent: #d44527;
+    --blue: #2856a3;
+    --yellow: #e8b931;
+    --card: #ffffff;
+    --border: #d0c8be;
+    --muted: #8a8279;
+    --slider-track: #d0c8be;
+    --slider-fill: #1a1a1a;
+  }
+
   body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    background: #1a1a1a;
-    color: #e0e0e0;
-    display: flex;
-    height: 100vh;
-    overflow: hidden;
-  }
-
-  #sidebar {
-    width: 340px;
-    min-width: 340px;
-    background: #222;
-    overflow-y: auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    border-right: 1px solid #333;
-  }
-
-  #sidebar h1 {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #fff;
-    margin-bottom: 4px;
-  }
-
-  #sidebar h2 {
-    font-size: 13px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #888;
-    margin-bottom: 2px;
-  }
-
-  .section {
-    background: #2a2a2a;
-    border-radius: 8px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .slider-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .slider-row label {
-    font-size: 11px;
-    min-width: 90px;
-    color: #aaa;
-  }
-
-  .slider-row input[type="range"] {
-    flex: 1;
-    height: 6px;
-    -webkit-appearance: none;
-    appearance: none;
-    background: #444;
-    border-radius: 3px;
-    outline: none;
-  }
-
-  .slider-row input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #fff;
-    cursor: pointer;
-  }
-
-  .slider-row .val {
-    font-size: 11px;
-    min-width: 36px;
-    text-align: right;
-    color: #ccc;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .slider-row input[type="color"] {
-    width: 28px;
-    height: 28px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    background: none;
+    font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100vh;
     padding: 0;
   }
 
-  .curve-block {
-    background: #2a2a2a;
-    border-radius: 8px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    border-left: 3px solid #666;
-  }
-
-  .curve-header {
+  header {
+    padding: 48px 48px 32px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
   }
 
-  .curve-header span {
-    font-size: 13px;
+  header h1 {
+    font-size: 14px;
     font-weight: 600;
-    color: #fff;
-  }
-
-  .curve-header button {
-    background: #c0392b;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    padding: 2px 8px;
-    font-size: 11px;
-    cursor: pointer;
-  }
-
-  .curve-header button:hover { background: #e74c3c; }
-
-  .btn {
-    background: #444;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 16px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
+    letter-spacing: 3px;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
   }
 
-  .btn:hover { background: #555; }
-  .btn-primary { background: #2980b9; }
-  .btn-primary:hover { background: #3498db; }
-
-  .btn-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+  header .subtitle {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
   }
 
-  #canvas-wrap {
-    flex: 1;
+  .bauhaus-mark {
     display: flex;
+    gap: 6px;
     align-items: center;
-    justify-content: center;
-    background: #111;
+  }
+
+  .bauhaus-mark span {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+
+  .bauhaus-mark .circle {
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .bauhaus-mark .square {
+    background: var(--blue);
+  }
+
+  .bauhaus-mark .triangle {
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-bottom: 14px solid var(--yellow);
+  }
+
+  main {
+    padding: 0 48px 48px;
+  }
+
+  /* Primary slider */
+  .primary-slider {
+    background: var(--fg);
+    color: var(--bg);
+    padding: 40px 48px;
+    margin: 0 -48px 40px;
     position: relative;
   }
 
-  canvas {
-    display: block;
+  .primary-slider .value-display {
+    font-size: 72px;
+    font-weight: 300;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
   }
 
-  .checkbox-row {
+  .primary-slider .unit-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(245, 240, 235, 0.5);
+    margin-bottom: 32px;
+  }
+
+  .primary-slider input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: rgba(245, 240, 235, 0.2);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .primary-slider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+  }
+
+  .primary-slider input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+  }
+
+  /* Toggle panel */
+  .toggle-panel {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    color: #aaa;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
   }
 
-  .checkbox-row input { accent-color: #2980b9; }
-
-  select {
-    background: #333;
-    color: #ddd;
-    border: 1px solid #555;
-    border-radius: 4px;
-    padding: 4px 8px;
+  .toggle-panel h2 {
     font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
   }
 
-  #sidebar::-webkit-scrollbar { width: 6px; }
-  #sidebar::-webkit-scrollbar-track { background: #222; }
-  #sidebar::-webkit-scrollbar-thumb { background: #555; border-radius: 3px; }
+  .toggle-btn {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .toggle-btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* Conversion cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .card {
+    background: var(--card);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 130px;
+    transition: opacity 0.2s;
+    position: relative;
+  }
+
+  .card.hidden {
+    display: none;
+  }
+
+  .card .card-value {
+    font-size: 36px;
+    font-weight: 300;
+    letter-spacing: -1px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card .card-unit {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: auto;
+    padding-top: 16px;
+  }
+
+  .card .card-desc {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .card.accent-red { border-top: 3px solid var(--accent); }
+  .card.accent-blue { border-top: 3px solid var(--blue); }
+  .card.accent-yellow { border-top: 3px solid var(--yellow); }
+  .card.accent-black { border-top: 3px solid var(--fg); }
+
+  /* Toggle overlay */
+  .toggle-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 26, 26, 0.9);
+    z-index: 100;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 48px;
+  }
+
+  .toggle-overlay.active {
+    display: flex;
+  }
+
+  .toggle-modal {
+    background: var(--card);
+    padding: 40px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .toggle-modal h2 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .toggle-item:last-child {
+    border-bottom: none;
+  }
+
+  .toggle-item-label {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .toggle-item-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .toggle-switch {
+    width: 36px;
+    height: 20px;
+    background: var(--slider-track);
+    border-radius: 10px;
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+    margin-left: 20px;
+  }
+
+  .toggle-switch.on {
+    background: var(--fg);
+  }
+
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.2s;
+  }
+
+  .toggle-switch.on::after {
+    transform: translateX(16px);
+  }
+
+  .close-modal {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: var(--fg);
+    color: var(--bg);
+    border: none;
+    padding: 10px 24px;
+    cursor: pointer;
+    margin-top: 28px;
+    width: 100%;
+  }
+
+  /* Source selector */
+  .source-selector {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+    position: absolute;
+    top: 12px;
+    right: 48px;
+  }
+
+  .source-btn {
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid rgba(245, 240, 235, 0.2);
+    color: rgba(245, 240, 235, 0.4);
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .source-btn + .source-btn {
+    border-left: none;
+  }
+
+  .source-btn.active {
+    background: rgba(245, 240, 235, 0.1);
+    color: var(--bg);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    header { padding: 28px 24px 20px; }
+    main { padding: 0 24px 24px; }
+    .primary-slider {
+      padding: 28px 24px;
+      margin: 0 -24px 28px;
+    }
+    .primary-slider .value-display { font-size: 48px; }
+    .cards-grid { grid-template-columns: 1fr 1fr; }
+    .source-selector { right: 24px; }
+    .toggle-overlay { padding: 24px; }
+  }
+
+  @media (max-width: 400px) {
+    .cards-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 
-<div id="sidebar">
-  <h1>Curve Generator</h1>
+<header>
+  <div>
+    <h1>Pace & Speed</h1>
+    <div class="subtitle">Unit Converter</div>
+  </div>
+  <div class="bauhaus-mark">
+    <span class="circle"></span>
+    <span class="square"></span>
+    <span class="triangle"></span>
+  </div>
+</header>
 
-  <div class="section">
-    <h2>Canvas</h2>
-    <div class="slider-row">
-      <label>Width</label>
-      <input type="range" id="canvasW" min="400" max="2000" value="900" step="10">
-      <span class="val" id="canvasW_v">900</span>
-    </div>
-    <div class="slider-row">
-      <label>Height</label>
-      <input type="range" id="canvasH" min="400" max="2000" value="1200" step="10">
-      <span class="val" id="canvasH_v">1200</span>
-    </div>
-    <div class="slider-row">
-      <label>Background</label>
-      <input type="color" id="bgColor" value="#e8e0d4">
-    </div>
+<main>
+  <div class="primary-slider">
+    <div class="source-selector" id="sourceSelector"></div>
+    <div class="value-display" id="primaryValue">0</div>
+    <div class="unit-label" id="primaryLabel">km/h</div>
+    <input type="range" id="primarySlider" min="0" max="500" step="1" value="100">
   </div>
 
-  <div class="section">
-    <h2>Global Defaults</h2>
-    <div class="slider-row">
-      <label>Line Count</label>
-      <input type="range" id="defLines" min="1" max="12" value="4" step="1">
-      <span class="val" id="defLines_v">4</span>
-    </div>
-    <div class="slider-row">
-      <label>Line Spacing</label>
-      <input type="range" id="defSpacing" min="2" max="30" value="8" step="1">
-      <span class="val" id="defSpacing_v">8</span>
-    </div>
-    <div class="slider-row">
-      <label>Stroke Width</label>
-      <input type="range" id="defStroke" min="1" max="20" value="3" step="0.5">
-      <span class="val" id="defStroke_v">3</span>
-    </div>
-    <div class="slider-row">
-      <label>Radius</label>
-      <input type="range" id="defRadius" min="20" max="300" value="100" step="5">
-      <span class="val" id="defRadius_v">100</span>
-    </div>
-    <div class="slider-row">
-      <label>Arm Length</label>
-      <input type="range" id="defArm" min="0" max="600" value="250" step="5">
-      <span class="val" id="defArm_v">250</span>
-    </div>
-    <div class="checkbox-row">
-      <input type="checkbox" id="defCap" checked>
-      <label for="defCap">Round line caps</label>
-    </div>
-    <div class="checkbox-row">
-      <input type="checkbox" id="showDots">
-      <label for="showDots">Show dots at endpoints</label>
-    </div>
-    <div class="slider-row">
-      <label>Dot Size</label>
-      <input type="range" id="defDotSize" min="2" max="20" value="6" step="1">
-      <span class="val" id="defDotSize_v">6</span>
-    </div>
+  <div class="toggle-panel">
+    <h2>Conversions</h2>
+    <button class="toggle-btn" id="toggleBtn">Customize</button>
   </div>
 
-  <div class="btn-row">
-    <button class="btn btn-primary" onclick="addCurve()">+ Add Curve</button>
-    <button class="btn" onclick="addPreset('vignelli')">Vignelli Preset</button>
-    <button class="btn" onclick="exportPNG()">Export PNG</button>
-    <button class="btn" onclick="clearAll()">Clear All</button>
+  <div class="cards-grid" id="cardsGrid"></div>
+</main>
+
+<div class="toggle-overlay" id="toggleOverlay">
+  <div class="toggle-modal">
+    <h2>Show / Hide Units</h2>
+    <div id="toggleList"></div>
+    <button class="close-modal" id="closeModal">Done</button>
   </div>
-
-  <div id="curves-container"></div>
-</div>
-
-<div id="canvas-wrap">
-  <canvas id="canvas"></canvas>
 </div>
 
 <script>
-const COLORS = ['#d92027','#2196f3','#ff9800','#6ab04c','#8e44ad','#e84393','#00bcd4','#f39c12','#1abc9c','#e74c3c'];
-let curves = [];
-let curveIdCounter = 0;
-
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-
-// Wire up global sliders
-document.querySelectorAll('#sidebar .section input[type="range"]').forEach(inp => {
-  const valSpan = document.getElementById(inp.id + '_v');
-  if (valSpan) {
-    inp.addEventListener('input', () => { valSpan.textContent = inp.value; render(); });
-  }
-});
-document.getElementById('bgColor').addEventListener('input', render);
-document.getElementById('defCap').addEventListener('change', render);
-document.getElementById('showDots').addEventListener('change', render);
-
-function g(id) { return document.getElementById(id); }
-function gv(id) { return parseFloat(g(id).value); }
-
-function addCurve(opts = {}) {
-  const id = curveIdCounter++;
-  const color = opts.color || COLORS[curves.length % COLORS.length];
-  const curve = {
-    id,
-    color: color,
-    x: opts.x ?? 450,
-    y: opts.y ?? 400,
-    lines: opts.lines ?? null,
-    spacing: opts.spacing ?? null,
-    stroke: opts.stroke ?? null,
-    radius: opts.radius ?? null,
-    arm: opts.arm ?? null,
-    rotation: opts.rotation ?? 0,
-    direction: opts.direction ?? 'up',
-    opacity: opts.opacity ?? 100,
-    armLeft: opts.armLeft ?? null,
-    armRight: opts.armRight ?? null,
-    visible: true,
-  };
-  curves.push(curve);
-  buildCurveUI(curve);
-  render();
-}
-
-function buildCurveUI(curve) {
-  const container = document.getElementById('curves-container');
-  const block = document.createElement('div');
-  block.className = 'curve-block';
-  block.id = 'cb_' + curve.id;
-  block.style.borderLeftColor = curve.color;
-
-  block.innerHTML = `
-    <div class="curve-header">
-      <span>Curve ${curve.id + 1}</span>
-      <div style="display:flex;gap:4px;align-items:center;">
-        <input type="checkbox" checked onchange="toggleVis(${curve.id}, this.checked)" title="Visible">
-        <button onclick="dupCurve(${curve.id})">Dup</button>
-        <button onclick="removeCurve(${curve.id})">✕</button>
-      </div>
-    </div>
-    <div class="slider-row">
-      <label>Color</label>
-      <input type="color" value="${curve.color}" onchange="setCurve(${curve.id},'color',this.value); this.parentElement.parentElement.style.borderLeftColor=this.value;">
-    </div>
-    <div class="slider-row">
-      <label>X Position</label>
-      <input type="range" min="0" max="2000" value="${curve.x}" step="5" oninput="setCurveN(${curve.id},'x',this.value,this)">
-      <span class="val">${curve.x}</span>
-    </div>
-    <div class="slider-row">
-      <label>Y Position</label>
-      <input type="range" min="0" max="2000" value="${curve.y}" step="5" oninput="setCurveN(${curve.id},'y',this.value,this)">
-      <span class="val">${curve.y}</span>
-    </div>
-    <div class="slider-row">
-      <label>Rotation °</label>
-      <input type="range" min="0" max="360" value="${curve.rotation}" step="1" oninput="setCurveN(${curve.id},'rotation',this.value,this)">
-      <span class="val">${curve.rotation}</span>
-    </div>
-    <div class="slider-row">
-      <label>Direction</label>
-      <select onchange="setCurve(${curve.id},'direction',this.value)">
-        <option value="up" ${curve.direction==='up'?'selected':''}>Up (U)</option>
-        <option value="down" ${curve.direction==='down'?'selected':''}>Down (∩)</option>
-        <option value="left" ${curve.direction==='left'?'selected':''}>Left (⊃)</option>
-        <option value="right" ${curve.direction==='right'?'selected':''}>Right (⊂)</option>
-      </select>
-    </div>
-    <div class="slider-row">
-      <label>Lines</label>
-      <input type="range" min="1" max="12" value="${curve.lines ?? ''}" step="1" oninput="setCurveN(${curve.id},'lines',this.value,this)" placeholder="default">
-      <span class="val">${curve.lines ?? 'def'}</span>
-    </div>
-    <div class="slider-row">
-      <label>Spacing</label>
-      <input type="range" min="2" max="40" value="${curve.spacing ?? gv('defSpacing')}" step="1" oninput="setCurveN(${curve.id},'spacing',this.value,this)">
-      <span class="val">${curve.spacing ?? 'def'}</span>
-    </div>
-    <div class="slider-row">
-      <label>Stroke</label>
-      <input type="range" min="1" max="20" value="${curve.stroke ?? gv('defStroke')}" step="0.5" oninput="setCurveN(${curve.id},'stroke',this.value,this)">
-      <span class="val">${curve.stroke ?? 'def'}</span>
-    </div>
-    <div class="slider-row">
-      <label>Radius</label>
-      <input type="range" min="10" max="400" value="${curve.radius ?? gv('defRadius')}" step="5" oninput="setCurveN(${curve.id},'radius',this.value,this)">
-      <span class="val">${curve.radius ?? 'def'}</span>
-    </div>
-    <div class="slider-row">
-      <label>Arm Length</label>
-      <input type="range" min="0" max="800" value="${curve.arm ?? gv('defArm')}" step="5" oninput="setCurveN(${curve.id},'arm',this.value,this)">
-      <span class="val">${curve.arm ?? 'def'}</span>
-    </div>
-    <div class="slider-row">
-      <label>Left Arm</label>
-      <input type="range" min="-400" max="800" value="${curve.armLeft ?? -1}" step="5" oninput="setCurveN(${curve.id},'armLeft',this.value == -1 ? null : this.value,this)">
-      <span class="val">${curve.armLeft ?? 'sync'}</span>
-    </div>
-    <div class="slider-row">
-      <label>Right Arm</label>
-      <input type="range" min="-400" max="800" value="${curve.armRight ?? -1}" step="5" oninput="setCurveN(${curve.id},'armRight',this.value == -1 ? null : this.value,this)">
-      <span class="val">${curve.armRight ?? 'sync'}</span>
-    </div>
-    <div class="slider-row">
-      <label>Opacity</label>
-      <input type="range" min="5" max="100" value="${curve.opacity}" step="5" oninput="setCurveN(${curve.id},'opacity',this.value,this)">
-      <span class="val">${curve.opacity}%</span>
-    </div>
-  `;
-  container.appendChild(block);
-}
-
-function setCurve(id, prop, val) {
-  const c = curves.find(c => c.id === id);
-  if (c) { c[prop] = val; render(); }
-}
-
-function setCurveN(id, prop, val, el) {
-  const c = curves.find(c => c.id === id);
-  if (!c) return;
-  c[prop] = val === null ? null : parseFloat(val);
-  const valSpan = el.parentElement.querySelector('.val');
-  if (valSpan) valSpan.textContent = val === null ? 'sync' : val;
-  render();
-}
-
-function toggleVis(id, vis) {
-  const c = curves.find(c => c.id === id);
-  if (c) { c.visible = vis; render(); }
-}
-
-function removeCurve(id) {
-  curves = curves.filter(c => c.id !== id);
-  const el = document.getElementById('cb_' + id);
-  if (el) el.remove();
-  render();
-}
-
-function dupCurve(id) {
-  const src = curves.find(c => c.id === id);
-  if (!src) return;
-  addCurve({ ...src, x: src.x + 30, y: src.y + 30, id: undefined });
-}
-
-function clearAll() {
-  curves = [];
-  curveIdCounter = 0;
-  document.getElementById('curves-container').innerHTML = '';
-  render();
-}
-
-function getVal(curveVal, defaultId) {
-  return curveVal != null ? curveVal : gv(defaultId);
-}
-
-function render() {
-  const w = gv('canvasW');
-  const h = gv('canvasH');
-  canvas.width = w;
-  canvas.height = h;
-  canvas.style.maxWidth = '100%';
-  canvas.style.maxHeight = '100%';
-
-  ctx.fillStyle = g('bgColor').value;
-  ctx.fillRect(0, 0, w, h);
-
-  const roundCap = g('defCap').checked;
-  const showDots = g('showDots').checked;
-  const dotSize = gv('defDotSize');
-
-  curves.forEach(curve => {
-    if (!curve.visible) return;
-
-    const lines = getVal(curve.lines, 'defLines');
-    const spacing = getVal(curve.spacing, 'defSpacing');
-    const strokeW = getVal(curve.stroke, 'defStroke');
-    const baseRadius = getVal(curve.radius, 'defRadius');
-    const armLen = getVal(curve.arm, 'defArm');
-    const armL = curve.armLeft != null ? curve.armLeft : armLen;
-    const armR = curve.armRight != null ? curve.armRight : armLen;
-    const rotation = curve.rotation || 0;
-    const alpha = curve.opacity / 100;
-
-    ctx.save();
-    ctx.translate(curve.x, curve.y);
-    ctx.rotate(rotation * Math.PI / 180);
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = curve.color;
-    ctx.lineWidth = strokeW;
-    ctx.lineCap = roundCap ? 'round' : 'butt';
-
-    const totalWidth = (lines - 1) * spacing;
-
-    for (let i = 0; i < lines; i++) {
-      const offset = i * spacing - totalWidth / 2;
-      const r = baseRadius + offset;
-
-      if (r <= 0) continue;
-
-      ctx.beginPath();
-
-      switch (curve.direction) {
-        case 'up': // U shape: arms go down, curve at bottom
-          ctx.moveTo(-r, -armL);
-          ctx.lineTo(-r, 0);
-          ctx.arc(0, 0, r, Math.PI, 0, true);
-          ctx.lineTo(r, -armR);
-          break;
-        case 'down': // ∩ shape: arms go up, curve at top
-          ctx.moveTo(-r, armL);
-          ctx.lineTo(-r, 0);
-          ctx.arc(0, 0, r, Math.PI, 0, false);
-          ctx.lineTo(r, armR);
-          break;
-        case 'left': // ⊃ shape: arms go right, curve at left
-          ctx.moveTo(armL, -r);
-          ctx.lineTo(0, -r);
-          ctx.arc(0, 0, r, -Math.PI/2, Math.PI/2, true);
-          ctx.lineTo(armR, r);
-          break;
-        case 'right': // ⊂ shape: arms go left, curve at right
-          ctx.moveTo(-armL, -r);
-          ctx.lineTo(0, -r);
-          ctx.arc(0, 0, r, -Math.PI/2, Math.PI/2, false);
-          ctx.lineTo(-armR, r);
-          break;
-      }
-
-      ctx.stroke();
-
-      // Draw dots at endpoints
-      if (showDots) {
-        ctx.fillStyle = curve.color;
-        const path = ctx.getLineDash; // just need endpoints
-        let startX, startY, endX, endY;
-        switch (curve.direction) {
-          case 'up':
-            startX = -r; startY = -armL;
-            endX = r; endY = -armR;
-            break;
-          case 'down':
-            startX = -r; startY = armL;
-            endX = r; endY = armR;
-            break;
-          case 'left':
-            startX = armL; startY = -r;
-            endX = armR; endY = r;
-            break;
-          case 'right':
-            startX = -armL; startY = -r;
-            endX = -armR; endY = r;
-            break;
-        }
-        ctx.beginPath();
-        ctx.arc(startX, startY, dotSize, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(endX, endY, dotSize, 0, Math.PI * 2);
-        ctx.fill();
-      }
+const units = [
+  {
+    id: 'kmh',
+    name: 'km/h',
+    desc: 'Kilometers per hour',
+    accent: 'accent-red',
+    default: true,
+    isSource: true,
+    sliderMin: 0, sliderMax: 50, sliderStep: 0.1,
+    fromKmh: v => v,
+    toKmh: v => v,
+    format: v => v.toFixed(1)
+  },
+  {
+    id: 'mph',
+    name: 'mph',
+    desc: 'Miles per hour',
+    accent: 'accent-blue',
+    default: true,
+    isSource: true,
+    sliderMin: 0, sliderMax: 31, sliderStep: 0.1,
+    fromKmh: v => v * 0.621371,
+    toKmh: v => v / 0.621371,
+    format: v => v.toFixed(1)
+  },
+  {
+    id: 'minkm',
+    name: 'min/km',
+    desc: 'Minutes per kilometer',
+    accent: 'accent-yellow',
+    default: true,
+    isSource: true,
+    sliderMin: 2, sliderMax: 15, sliderStep: 0.05,
+    fromKmh: v => v > 0 ? 60 / v : Infinity,
+    toKmh: v => v > 0 ? 60 / v : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      const mins = Math.floor(v);
+      const secs = Math.round((v - mins) * 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
     }
+  },
+  {
+    id: 'minmi',
+    name: 'min/mi',
+    desc: 'Minutes per mile',
+    accent: 'accent-black',
+    default: true,
+    isSource: true,
+    sliderMin: 3, sliderMax: 24, sliderStep: 0.05,
+    fromKmh: v => v > 0 ? 60 / (v * 0.621371) : Infinity,
+    toKmh: v => v > 0 ? 60 / (v * 0.621371) : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      const mins = Math.floor(v);
+      const secs = Math.round((v - mins) * 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+  },
+  {
+    id: 'ms',
+    name: 'm/s',
+    desc: 'Meters per second',
+    accent: 'accent-red',
+    default: true,
+    isSource: true,
+    sliderMin: 0, sliderMax: 14, sliderStep: 0.05,
+    fromKmh: v => v / 3.6,
+    toKmh: v => v * 3.6,
+    format: v => v.toFixed(2)
+  },
+  {
+    id: 'calhr',
+    name: 'cal/hr',
+    desc: 'Calories per hour (est. 70kg runner)',
+    accent: 'accent-yellow',
+    default: true,
+    isSource: false,
+    fromKmh: v => {
+      // Rough MET-based estimate for running (70kg person)
+      if (v <= 0) return 0;
+      const met = 1.0 + (v * 0.97);
+      return met * 70;
+    },
+    toKmh: v => v > 70 ? (v / 70 - 1.0) / 0.97 : 0,
+    format: v => v > 0 ? Math.round(v).toString() : '0'
+  },
+  {
+    id: 'time2_4',
+    name: '2.4 km',
+    desc: '2.4 km time (IPPT / Cooper)',
+    accent: 'accent-blue',
+    default: true,
+    isSource: false,
+    fromKmh: v => v > 0 ? (2.4 / v) * 60 : Infinity,
+    toKmh: v => v > 0 ? (2.4 / v) * 60 : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      const mins = Math.floor(v);
+      const secs = Math.round((v - mins) * 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+  },
+  {
+    id: 'time5k',
+    name: '5 km',
+    desc: '5 km finish time',
+    accent: 'accent-red',
+    default: true,
+    isSource: false,
+    fromKmh: v => v > 0 ? (5 / v) * 60 : Infinity,
+    toKmh: v => v > 0 ? (5 / v) * 60 : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      const mins = Math.floor(v);
+      const secs = Math.round((v - mins) * 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+  },
+  {
+    id: 'time10k',
+    name: '10 km',
+    desc: '10 km finish time',
+    accent: 'accent-yellow',
+    default: true,
+    isSource: false,
+    fromKmh: v => v > 0 ? (10 / v) * 60 : Infinity,
+    toKmh: v => v > 0 ? (10 / v) * 60 : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      const total = v;
+      if (total >= 60) {
+        const hrs = Math.floor(total / 60);
+        const mins = Math.floor(total % 60);
+        const secs = Math.round((total - Math.floor(total)) * 60);
+        return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      }
+      const mins = Math.floor(total);
+      const secs = Math.round((total - mins) * 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+  },
+  {
+    id: 'halfmarathon',
+    name: 'Half Marathon',
+    desc: '21.1 km finish time',
+    accent: 'accent-blue',
+    default: false,
+    isSource: false,
+    fromKmh: v => v > 0 ? (21.0975 / v) * 60 : Infinity,
+    toKmh: v => v > 0 ? (21.0975 / v) * 60 : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      const hrs = Math.floor(v / 60);
+      const mins = Math.floor(v % 60);
+      const secs = Math.round((v - Math.floor(v)) * 60);
+      return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+  },
+  {
+    id: 'marathon',
+    name: 'Marathon',
+    desc: '42.2 km finish time',
+    accent: 'accent-black',
+    default: false,
+    isSource: false,
+    fromKmh: v => v > 0 ? (42.195 / v) * 60 : Infinity,
+    toKmh: v => v > 0 ? (42.195 / v) * 60 : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      const hrs = Math.floor(v / 60);
+      const mins = Math.floor(v % 60);
+      const secs = Math.round((v - Math.floor(v)) * 60);
+      return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+  },
+  {
+    id: 'knots',
+    name: 'Knots',
+    desc: 'Nautical miles per hour',
+    accent: 'accent-blue',
+    default: false,
+    isSource: true,
+    sliderMin: 0, sliderMax: 27, sliderStep: 0.1,
+    fromKmh: v => v * 0.539957,
+    toKmh: v => v / 0.539957,
+    format: v => v.toFixed(1)
+  },
+  {
+    id: 'fts',
+    name: 'ft/s',
+    desc: 'Feet per second',
+    accent: 'accent-red',
+    default: false,
+    isSource: true,
+    sliderMin: 0, sliderMax: 45, sliderStep: 0.1,
+    fromKmh: v => v * 0.911344,
+    toKmh: v => v / 0.911344,
+    format: v => v.toFixed(1)
+  },
+  {
+    id: 'time1500',
+    name: '1500 m',
+    desc: '1500 m time (track)',
+    accent: 'accent-yellow',
+    default: false,
+    isSource: false,
+    fromKmh: v => v > 0 ? (1.5 / v) * 60 : Infinity,
+    toKmh: v => v > 0 ? (1.5 / v) * 60 : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      const mins = Math.floor(v);
+      const secs = Math.round((v - mins) * 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+  },
+  {
+    id: 'time800',
+    name: '800 m',
+    desc: '800 m time (track)',
+    accent: 'accent-red',
+    default: false,
+    isSource: false,
+    fromKmh: v => v > 0 ? (0.8 / v) * 60 : Infinity,
+    toKmh: v => v > 0 ? (0.8 / v) * 60 : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      const mins = Math.floor(v);
+      const secs = Math.round((v - mins) * 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+  },
+  {
+    id: 'time100m',
+    name: '100 m',
+    desc: '100 m sprint time',
+    accent: 'accent-black',
+    default: false,
+    isSource: false,
+    fromKmh: v => v > 0 ? (0.1 / v) * 3600 : Infinity,
+    toKmh: v => v > 0 ? (0.1 / v) * 3600 : 0,
+    format: v => {
+      if (!isFinite(v) || v <= 0) return '—';
+      return v.toFixed(2) + 's';
+    }
+  }
+];
 
-    ctx.restore();
+// State
+let activeSource = 'kmh';
+let currentKmh = 10;
+let visibility = {};
+
+// Load saved visibility or use defaults
+const saved = localStorage.getItem('paceConverterVisibility');
+if (saved) {
+  visibility = JSON.parse(saved);
+} else {
+  units.forEach(u => { visibility[u.id] = u.default; });
+}
+
+function saveVisibility() {
+  localStorage.setItem('paceConverterVisibility', JSON.stringify(visibility));
+}
+
+// Build source selector buttons
+function buildSourceSelector() {
+  const container = document.getElementById('sourceSelector');
+  container.innerHTML = '';
+  units.filter(u => u.isSource).forEach(u => {
+    const btn = document.createElement('button');
+    btn.className = 'source-btn' + (u.id === activeSource ? ' active' : '');
+    btn.textContent = u.name;
+    btn.onclick = () => switchSource(u.id);
+    container.appendChild(btn);
   });
 }
 
-function exportPNG() {
-  render();
-  const link = document.createElement('a');
-  link.download = 'curves.png';
-  link.href = canvas.toDataURL('image/png');
-  link.click();
+function switchSource(id) {
+  activeSource = id;
+  const unit = units.find(u => u.id === id);
+  const slider = document.getElementById('primarySlider');
+
+  // Convert current kmh to new unit for display
+  const convertedValue = unit.fromKmh(currentKmh);
+
+  slider.min = unit.sliderMin;
+  slider.max = unit.sliderMax;
+  slider.step = unit.sliderStep;
+  slider.value = Math.min(Math.max(convertedValue, unit.sliderMin), unit.sliderMax);
+
+  document.getElementById('primaryLabel').textContent = unit.name;
+  buildSourceSelector();
+  updateAll();
 }
 
-function addPreset(name) {
-  if (name === 'vignelli') {
-    clearAll();
-    g('bgColor').value = '#e8e0d4';
-    g('canvasW').value = 900; g('canvasW_v').textContent = 900;
-    g('canvasH').value = 1200; g('canvasH_v').textContent = 1200;
-    g('defLines').value = 4; g('defLines_v').textContent = 4;
-    g('defSpacing').value = 8; g('defSpacing_v').textContent = 8;
-    g('defStroke').value = 3; g('defStroke_v').textContent = 3;
-    g('defRadius').value = 100; g('defRadius_v').textContent = 100;
-    g('defArm').value = 250; g('defArm_v').textContent = 250;
-    g('showDots').checked = true;
-    g('defDotSize').value = 6; g('defDotSize_v').textContent = 6;
+function updateAll() {
+  const slider = document.getElementById('primarySlider');
+  const sourceUnit = units.find(u => u.id === activeSource);
+  const rawValue = parseFloat(slider.value);
 
-    // Red curve - big U at top
-    addCurve({ color: '#d92027', x: 300, y: 350, direction: 'down', radius: 120, arm: 350, lines: 4, spacing: 10, stroke: 4, rotation: 0 });
-    // Blue curve - top right
-    addCurve({ color: '#2196f3', x: 520, y: 200, direction: 'down', radius: 80, arm: 200, lines: 4, spacing: 8, stroke: 3, rotation: 0 });
-    // Orange curve - right
-    addCurve({ color: '#ff9800', x: 650, y: 350, direction: 'down', radius: 120, arm: 350, lines: 4, spacing: 10, stroke: 4, rotation: 0 });
-    // Green curve - bottom left
-    addCurve({ color: '#6ab04c', x: 200, y: 750, direction: 'right', radius: 100, arm: 250, lines: 4, spacing: 9, stroke: 3.5, rotation: 0 });
-    // Red horizontal
-    addCurve({ color: '#d92027', x: 450, y: 700, direction: 'left', radius: 80, arm: 350, lines: 4, spacing: 10, stroke: 4, rotation: 0 });
+  // Convert to kmh as intermediate
+  currentKmh = sourceUnit.toKmh(rawValue);
 
-    render();
+  // Update primary display
+  document.getElementById('primaryValue').textContent = sourceUnit.format(rawValue);
+
+  // Update all cards
+  units.forEach(u => {
+    if (u.id === activeSource) return;
+    const el = document.getElementById('card-value-' + u.id);
+    if (el) {
+      const converted = u.fromKmh(currentKmh);
+      el.textContent = u.format(converted);
+    }
+  });
+}
+
+function buildCards() {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+
+  units.forEach(u => {
+    if (u.id === activeSource) return;
+    const card = document.createElement('div');
+    card.className = 'card ' + u.accent + (visibility[u.id] ? '' : ' hidden');
+    card.id = 'card-' + u.id;
+
+    const converted = u.fromKmh(currentKmh);
+
+    card.innerHTML = `
+      <div class="card-value" id="card-value-${u.id}">${u.format(converted)}</div>
+      <div>
+        <div class="card-unit">${u.name}</div>
+        <div class="card-desc">${u.desc}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function buildToggleList() {
+  const list = document.getElementById('toggleList');
+  list.innerHTML = '';
+
+  units.forEach(u => {
+    const item = document.createElement('div');
+    item.className = 'toggle-item';
+
+    const isOn = visibility[u.id];
+
+    item.innerHTML = `
+      <div>
+        <div class="toggle-item-label">${u.name}</div>
+        <div class="toggle-item-desc">${u.desc}</div>
+      </div>
+      <div class="toggle-switch ${isOn ? 'on' : ''}" data-id="${u.id}"></div>
+    `;
+
+    item.onclick = () => {
+      visibility[u.id] = !visibility[u.id];
+      saveVisibility();
+      buildToggleList();
+      buildCards();
+      updateAll();
+    };
+
+    list.appendChild(item);
+  });
+}
+
+// Init
+buildSourceSelector();
+switchSource('kmh');
+buildCards();
+buildToggleList();
+
+document.getElementById('primarySlider').addEventListener('input', () => {
+  updateAll();
+});
+
+document.getElementById('toggleBtn').addEventListener('click', () => {
+  document.getElementById('toggleOverlay').classList.add('active');
+});
+
+document.getElementById('closeModal').addEventListener('click', () => {
+  document.getElementById('toggleOverlay').classList.remove('active');
+});
+
+document.getElementById('toggleOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) {
+    document.getElementById('toggleOverlay').classList.remove('active');
   }
-}
+});
 
-// Start with a few curves
-addCurve({ color: '#d92027', x: 350, y: 450, direction: 'down', radius: 130, arm: 300 });
-addCurve({ color: '#2196f3', x: 550, y: 300, direction: 'down', radius: 90, arm: 200 });
-addCurve({ color: '#ff9800', x: 650, y: 500, direction: 'left', radius: 110, arm: 280 });
-addCurve({ color: '#6ab04c', x: 250, y: 700, direction: 'right', radius: 100, arm: 250 });
-
-render();
+// Set initial slider position to 10 km/h
+document.getElementById('primarySlider').value = 10;
+updateAll();
 </script>
+
 </body>
 </html>
